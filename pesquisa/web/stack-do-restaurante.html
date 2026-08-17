@@ -1,0 +1,977 @@
+<title>O Stack do Restaurante</title>
+<style>
+  /* ---------- tokens: light is the base ---------- */
+  :root{
+    --bg:#F1F4F3;
+    --surface:#FFFFFF;
+    --surface-2:#E8EDEC;
+    --ink:#101D1C;
+    --ink-soft:#4C5B59;
+    --ink-faint:#7A8A87;
+    --rule:#D3DBD9;
+    --rule-soft:#E3E9E8;
+    --accent:#0B5F63;
+    --accent-ink:#0B5F63;
+    --accent-wash:#E0EDEC;
+    --brass:#7E6210;
+    --brass-wash:#F3EDDC;
+    --alert:#8C2F17;
+    --alert-wash:#F8E9E4;
+    --shadow:0 1px 2px rgba(16,29,28,.05), 0 8px 24px -16px rgba(16,29,28,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0C1312;
+      --surface:#131D1C;
+      --surface-2:#182322;
+      --ink:#E7EEEC;
+      --ink-soft:#9DAFAC;
+      --ink-faint:#6F817E;
+      --rule:#243130;
+      --rule-soft:#1B2625;
+      --accent:#59B8BC;
+      --accent-ink:#7ECBCE;
+      --accent-wash:#0F2C2C;
+      --brass:#C9A54E;
+      --brass-wash:#25200F;
+      --alert:#E08B70;
+      --alert-wash:#2A1710;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0C1312;
+    --surface:#131D1C;
+    --surface-2:#182322;
+    --ink:#E7EEEC;
+    --ink-soft:#9DAFAC;
+    --ink-faint:#6F817E;
+    --rule:#243130;
+    --rule-soft:#1B2625;
+    --accent:#59B8BC;
+    --accent-ink:#7ECBCE;
+    --accent-wash:#0F2C2C;
+    --brass:#C9A54E;
+    --brass-wash:#25200F;
+    --alert:#E08B70;
+    --alert-wash:#2A1710;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+  }
+
+  /* ---------- type roles ---------- */
+  :root{
+    --sans:"Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    --serif:"Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+    --mono:ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--serif);
+    font-size:18px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{
+    max-width:78rem;
+    margin:0 auto;
+    padding:0 clamp(1.1rem, 4vw, 3rem);
+  }
+  .col{max-width:38rem;}
+
+  /* ---------- masthead ---------- */
+  header.mast{
+    border-bottom:1px solid var(--rule);
+    padding:clamp(2.5rem,7vw,5rem) 0 clamp(1.75rem,4vw,2.5rem);
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:.688rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin:0 0 1.4rem;
+  }
+  h1{
+    font-family:var(--sans);
+    font-weight:700;
+    letter-spacing:-.035em;
+    font-size:clamp(2.6rem, 7.5vw, 5.1rem);
+    line-height:.96;
+    margin:0 0 1.4rem;
+    text-wrap:balance;
+    max-width:16ch;
+  }
+  .standfirst{
+    font-size:clamp(1.06rem,2.2vw,1.32rem);
+    line-height:1.5;
+    color:var(--ink-soft);
+    margin:0 0 2.4rem;
+    max-width:44rem;
+  }
+  .facts{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0;
+    border-top:1px solid var(--rule-soft);
+  }
+  .fact{
+    flex:1 1 9rem;
+    padding:1rem 1.25rem 1rem 0;
+    border-right:1px solid var(--rule-soft);
+  }
+  .fact:last-child{border-right:none;}
+  .fact b{
+    display:block;
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:1.9rem;
+    letter-spacing:-.03em;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+  }
+  .fact span{
+    display:block;
+    font-family:var(--mono);
+    font-size:.66rem;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin-top:.5rem;
+  }
+
+  /* ---------- sections ---------- */
+  section{
+    padding:clamp(2.75rem,6vw,4.5rem) 0;
+    border-bottom:1px solid var(--rule);
+  }
+  section:last-of-type{border-bottom:none;}
+  .sec-head{
+    display:flex;
+    align-items:baseline;
+    gap:1rem;
+    margin-bottom:1.75rem;
+    flex-wrap:wrap;
+  }
+  .sec-num{
+    font-family:var(--mono);
+    font-size:.688rem;
+    letter-spacing:.16em;
+    color:var(--accent-ink);
+    text-transform:uppercase;
+    flex:0 0 auto;
+  }
+  h2{
+    font-family:var(--sans);
+    font-weight:700;
+    letter-spacing:-.028em;
+    font-size:clamp(1.6rem,3.4vw,2.35rem);
+    line-height:1.08;
+    margin:0;
+    text-wrap:balance;
+  }
+  h3{
+    font-family:var(--sans);
+    font-weight:700;
+    letter-spacing:-.02em;
+    font-size:1.16rem;
+    line-height:1.25;
+    margin:0 0 .5rem;
+    text-wrap:balance;
+  }
+  p{margin:0 0 1.15rem;}
+  p:last-child{margin-bottom:0;}
+  strong{font-weight:700;color:var(--ink);}
+  a{color:var(--accent-ink);text-decoration-thickness:1px;text-underline-offset:2px;}
+  a:focus-visible, .layer:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px;}
+
+  code{
+    font-family:var(--mono);
+    font-size:.85em;
+    background:var(--surface-2);
+    color:var(--ink);
+    padding:.1em .35em;
+    border-radius:2px;
+  }
+  .lede{
+    font-size:1.16rem;
+    color:var(--ink-soft);
+    max-width:38rem;
+    margin-bottom:2rem;
+  }
+
+  /* ---------- pull thesis ---------- */
+  .thesis{
+    font-family:var(--sans);
+    font-weight:700;
+    letter-spacing:-.025em;
+    font-size:clamp(1.35rem,3vw,1.95rem);
+    line-height:1.2;
+    max-width:26ch;
+    margin:0;
+    text-wrap:balance;
+  }
+  .thesis em{font-style:normal;color:var(--accent-ink);}
+
+  /* ---------- tables ---------- */
+  .scroll{overflow-x:auto;margin:0 0 .5rem;}
+  table{
+    border-collapse:collapse;
+    width:100%;
+    min-width:34rem;
+    font-family:var(--sans);
+    font-size:.92rem;
+    line-height:1.45;
+  }
+  th{
+    text-align:left;
+    font-family:var(--mono);
+    font-weight:400;
+    font-size:.65rem;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    padding:0 1.1rem .7rem 0;
+    border-bottom:1px solid var(--rule);
+    vertical-align:bottom;
+  }
+  td{
+    padding:.85rem 1.1rem .85rem 0;
+    border-bottom:1px solid var(--rule-soft);
+    vertical-align:top;
+    color:var(--ink-soft);
+  }
+  td:first-child{color:var(--ink);font-weight:700;white-space:nowrap;}
+  td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.84rem;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+
+  /* ---------- layer list (the core) ---------- */
+  .layers{display:flex;flex-direction:column;gap:0;}
+  .layer{
+    display:grid;
+    grid-template-columns:6.5rem 1fr;
+    gap:0 1.75rem;
+    padding:1.85rem 0;
+    border-top:1px solid var(--rule-soft);
+  }
+  .layer:first-child{border-top:1px solid var(--rule);}
+  .layer-tag{
+    font-family:var(--mono);
+    font-size:.66rem;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    padding-top:.28rem;
+  }
+  .layer-tag b{display:block;color:var(--accent-ink);font-weight:400;}
+  .layer-body p{font-size:1.02rem;color:var(--ink-soft);margin-bottom:.9rem;}
+  .layer-body p:last-child{margin-bottom:0;}
+  .from{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:.62rem;
+    letter-spacing:.11em;
+    text-transform:uppercase;
+    color:var(--brass);
+    background:var(--brass-wash);
+    padding:.22rem .5rem;
+    border-radius:2px;
+    margin:0 .4rem .35rem 0;
+    white-space:nowrap;
+  }
+  .froms{margin-bottom:.8rem;}
+
+  /* ---------- callout ---------- */
+  .callout{
+    background:var(--alert-wash);
+    border-left:3px solid var(--alert);
+    padding:1.5rem clamp(1.1rem,3vw,1.9rem);
+    border-radius:0 3px 3px 0;
+  }
+  .callout .kicker{
+    font-family:var(--mono);
+    font-size:.66rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--alert);
+    margin:0 0 .8rem;
+  }
+  .callout p{font-size:1rem;color:var(--ink-soft);}
+  .callout strong{color:var(--ink);}
+
+  /* ---------- phases ---------- */
+  .phases{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));
+    gap:1px;
+    background:var(--rule);
+    border:1px solid var(--rule);
+    border-radius:3px;
+    overflow:hidden;
+  }
+  .phase{
+    background:var(--surface);
+    padding:1.5rem 1.4rem 1.7rem;
+    display:flex;
+    flex-direction:column;
+    gap:.65rem;
+  }
+  .phase .when{
+    font-family:var(--mono);
+    font-size:.65rem;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+    color:var(--accent-ink);
+  }
+  .phase h3{margin:0;}
+  .phase ol{
+    margin:0;
+    padding-left:1.05rem;
+    font-family:var(--sans);
+    font-size:.9rem;
+    line-height:1.5;
+    color:var(--ink-soft);
+    display:flex;
+    flex-direction:column;
+    gap:.5rem;
+  }
+
+  /* ---------- nots ---------- */
+  .nots{display:flex;flex-direction:column;gap:1.35rem;}
+  .not{
+    display:grid;
+    grid-template-columns:1.5rem 1fr;
+    gap:.9rem;
+    align-items:start;
+  }
+  .not .x{
+    font-family:var(--mono);
+    color:var(--alert);
+    font-size:1rem;
+    line-height:1.5;
+  }
+  .not p{font-size:1rem;color:var(--ink-soft);margin:0;}
+
+  /* ---------- metrics ---------- */
+  .metrics{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));
+    gap:1px;
+    background:var(--rule);
+    border:1px solid var(--rule);
+    border-radius:3px;
+    overflow:hidden;
+  }
+  .metric{background:var(--surface);padding:1.4rem 1.3rem;}
+  .metric h3{font-size:1rem;margin-bottom:.5rem;}
+  .metric p{font-family:var(--sans);font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ---------- two-col split ---------- */
+  .split{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+    gap:clamp(1.75rem,5vw,4rem);
+    align-items:start;
+  }
+  @media (max-width:52rem){
+    .split{grid-template-columns:1fr;}
+    .layer{grid-template-columns:1fr;gap:.7rem;}
+    .layer-tag{padding-top:0;}
+    .layer-tag b{display:inline;margin-left:.5rem;}
+  }
+
+  footer{
+    padding:2.5rem 0 4rem;
+    border-top:1px solid var(--rule);
+    font-family:var(--mono);
+    font-size:.72rem;
+    letter-spacing:.06em;
+    color:var(--ink-faint);
+    line-height:1.7;
+  }
+  @media (prefers-reduced-motion:no-preference){
+    a{transition:color .15s ease;}
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="mast">
+    <p class="eyebrow">Pesquisa · Agosto de 2026</p>
+    <h1>O Stack do Restaurante</h1>
+    <p class="standfirst">
+      O que os melhores sistemas de frente de caixa e retaguarda do mundo entregam
+      de fato, quanto custam, e o que eu aproveitaria de cada um deles.
+    </p>
+    <div class="facts">
+      <div class="fact"><b>38</b><span>sistemas analisados</span></div>
+      <div class="fact"><b>8</b><span>camadas do stack</span></div>
+      <div class="fact"><b>4</b><span>fases de execução</span></div>
+      <div class="fact"><b>03.08</b><span>prazo fiscal que já venceu</span></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">Premissa</span>
+      <h2>Não existe mais frente de caixa contra retaguarda</h2>
+    </div>
+    <div class="split">
+      <div>
+        <p class="thesis">
+          Nenhum restaurante deveria comprar <em>um sistema</em>. Deveria montar um stack,
+          e escolher em qual camada aceita ser mediano.
+        </p>
+      </div>
+      <div class="col">
+        <p>
+          A divisão entre PDV e retaguarda é herança dos anos 2000, de quando um servidor
+          no escritório falava com terminais no salão. Em 2026 o mercado se organiza em
+          oito camadas, e nenhum fornecedor do mundo é o melhor em todas.
+        </p>
+        <p>
+          Quem vende sistema completo está vendendo nota boa em três camadas e nota
+          medíocre nas outras cinco. O trabalho é saber quais três.
+        </p>
+        <p>
+          O erro clássico é trocar de PDV atrás de um relatório melhor. O PDV certo é o
+          que emite nota sem rejeição, não cai no sábado às 21h e a equipe aprende em uma
+          semana. <strong>O PDV é infraestrutura. A inteligência é construída por cima.</strong>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">Camada 01 a 08</span>
+      <h2>O mapa</h2>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Camada</th><th>O que resolve</th><th>Quem manda</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Frente de caixa</td><td>Captura de pedido, comanda, pagamento, fiscal</td><td>Toast, Aloha, Simphony, Lightspeed, Colibri, Saipos</td></tr>
+          <tr><td>Cozinha</td><td>KDS, roteamento por estação, tempo de prato</td><td>Colibri, Toast, Square</td></tr>
+          <tr><td>Canais</td><td>Delivery, cardápio digital, totem, QR, voz</td><td>Olo, Goomer, Anota AI, Sunday</td></tr>
+          <tr><td>Custo</td><td>Ficha técnica, estoque, compra, CMV teórico contra real</td><td>MarginEdge, Apicbase, xtraCHEF, Crunchtime</td></tr>
+          <tr><td>Financeiro</td><td>Contas a pagar, DRE, conciliação, contabilidade</td><td>Restaurant365, Teknisa</td></tr>
+          <tr><td>Gente</td><td>Escala, ponto, produtividade, folha</td><td>7shifts, Fourth, Crunchtime</td></tr>
+          <tr><td>Cliente</td><td>CRM, reserva, fidelidade, dado próprio</td><td>SevenRooms, Resy, OpenTable, Olo</td></tr>
+          <tr><td>Inteligência</td><td>Previsão, precificação, agentes de IA</td><td>Nory, ToastIQ, Olo Engage</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">O mercado</span>
+      <h2>Quem são os grandes, e por quanto</h2>
+    </div>
+    <p class="lede">
+      Preço de software envelhece rápido. Os números são de agosto de 2026 e valem como
+      ordem de grandeza, nunca como proposta comercial.
+    </p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Sistema</th><th class="num">Preço</th><th>Onde é forte</th><th>Onde dói</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Toast</td>
+            <td class="num">US$ 0 a 69/mês<br>+ 2,49% a 2,99%</td>
+            <td>171 mil pontos, 20% do mercado pequeno e médio nos EUA. Hardware de cozinha, offline confiável, crédito com repagamento diário, Sous Chef subindo ticket em 6%</td>
+            <td>Processamento amarrado. O real fica entre US$ 300 e 1.200/mês</td>
+          </tr>
+          <tr>
+            <td>Square</td>
+            <td class="num">US$ 0 / 49 / 149</td>
+            <td>Rápido e barato. Pedido por voz com IA e estoque por ingrediente via MarketMan desde abril de 2026</td>
+            <td>Perde profundidade em salão grande</td>
+          </tr>
+          <tr>
+            <td>Lightspeed</td>
+            <td class="num">US$ 69 a 399</td>
+            <td>O melhor relatório do grupo. Lucro por item, movimento em janelas de 15 minutos, performance por garçom, padrão de desconto e cancelamento</td>
+            <td>Curva de configuração maior</td>
+          </tr>
+          <tr>
+            <td>TouchBistro</td>
+            <td class="num">US$ 69 +<br>add-ons</td>
+            <td>Fluxo de mesa em iPad, offline sólido</td>
+            <td>Add-on faz o custo passar de £400/mês</td>
+          </tr>
+          <tr>
+            <td>SpotOn</td>
+            <td class="num">US$ 0 ou 55</td>
+            <td>Reserva, fidelidade, pedido sem comissão e handheld já inclusos</td>
+            <td>Hardware obrigatório e multa de saída de US$ 995</td>
+          </tr>
+          <tr>
+            <td>Clover</td>
+            <td class="num">US$ 42 mil<br>em 3 anos</td>
+            <td>Flexibilidade de hardware</td>
+            <td>PDV genérico com camada de restaurante por cima</td>
+          </tr>
+          <tr>
+            <td>Oracle Simphony</td>
+            <td class="num">sob consulta</td>
+            <td>Hotel, estádio, parque, grande rede. API aberta e integração nativa com Oracle ERP</td>
+            <td>Fora de escala para casa independente</td>
+          </tr>
+          <tr>
+            <td>NCR Aloha</td>
+            <td class="num">sob consulta</td>
+            <td>Um dos mais instalados do planeta. Nota 9,0/10 de usabilidade no terminal, 250+ parceiros certificados</td>
+            <td>Legado pesado em algumas versões</td>
+          </tr>
+          <tr>
+            <td>Foodics</td>
+            <td class="num">35+ países</td>
+            <td>Ganhou a Arábia Saudita resolvendo o e-invoicing da ZATCA antes de todo mundo. US$ 198 milhões levantados</td>
+            <td>Presença fraca nas Américas</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">Brasil</span>
+      <h2>Quem opera as casas daqui</h2>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Sistema</th><th>O que entrega</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Colibri</td><td>O ecossistema mais completo do país. PDV Android nativo, pioneiro em cupom fiscal em POS Android. KDS com prioridade e SLA por prato. Totem com upsell, tablet de mesa, QR Code e hub que junta iFood, Rappi, 99Food, Keeta, Goomer e WhatsApp numa fila só</td></tr>
+          <tr><td>Saipos</td><td>Maior base do Brasil, mais de 18 mil casas. 70+ recursos com ficha técnica calculando CMV automaticamente, DRE, KDS com tempo de preparo, NFC-e e mais de 100 integrações de delivery</td></tr>
+          <tr><td>Teknisa</td><td>ERP de alimentação com 35+ anos. Cardápio com custo e estoque simultâneos e portal de compras com cotação. Nasceu na refeição coletiva</td></tr>
+          <tr><td>Linx Degust</td><td>Dashboard limpo e conta digital Stone já integrada ao PDV</td></tr>
+          <tr><td>Consumer</td><td>Forte em PDV e emissão fiscal, para quem prioriza a frente de caixa</td></tr>
+          <tr><td>Altec</td><td>PDV com comanda eletrônica em tablet ou celular, KDS ou impressão, Retaguarda Cloud com estoque e financeiro, Altec Pay e SmartPOS de mesa</td></tr>
+          <tr><td>Zig</td><td>Cashless de bar e evento. Pré, pós ou híbrido, com pulseira NFC, QR e carteira digital. Cada conta amarrada ao CPF. Relata +40% de consumo e -30% de custo operacional</td></tr>
+          <tr><td>Goomer</td><td>Canal próprio sem comissão. Um cadastro serve o QR da mesa e o link de delivery</td></tr>
+          <tr><td>Anota AI</td><td>WhatsApp com IA, comprada pelo iFood por cerca de R$ 60 milhões. Transforma áudio e texto solto em comanda</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">Retaguarda</span>
+      <h2>Onde o dinheiro realmente aparece</h2>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Sistema</th><th class="num">Preço</th><th>A ideia central</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MarginEdge</td><td class="num">US$ 400/mês</td><td>Fotografa a nota do fornecedor, devolve linha a linha em 24 a 48h, e a receita se reprecifica sozinha quando o insumo muda. Classifica cada prato em Estrela, Quebra-cabeça, Cavalo de batalha e Abacaxi</td></tr>
+          <tr><td>Restaurant365</td><td class="num">US$ 469 a 689<br>por loja/mês</td><td>Estoque e contabilidade no mesmo banco de dados, o que produz DRE operacional em tempo real. Contrato plurianual</td></tr>
+          <tr><td>Crunchtime</td><td class="num">a partir de<br>US$ 5 mil/mês</td><td>100 mil pontos em 100 países. Estoque, escala, treinamento, segurança de alimento e auditoria de loja</td></tr>
+          <tr><td>Apicbase</td><td class="num">sob consulta</td><td>Custo de receita e planejamento de produção multi-unidade, com relatório de variação entre custo teórico e real</td></tr>
+          <tr><td>xtraCHEF</td><td class="num">US$ 149 a 349</td><td>A mesma ideia dentro do Toast. Contagem pelo celular, automação de nota, CMV e teórico contra real</td></tr>
+          <tr><td>7shifts</td><td class="num">por loja</td><td>Auto-escala por machine learning considerando fluxo de cliente e sazonalidade. Rateio de gorjeta puxando direto do PDV</td></tr>
+          <tr><td>Nory</td><td class="num">US$ 62,6 mi<br>levantados</td><td>Um time de assistentes de IA (previsão, escala, compra, nota, folha, compliance) rodando contra uma meta de prime cost. 95% a 97% de acerto na previsão, -10% a -20% de mão de obra em oito semanas, ~50% menos desperdício</td></tr>
+          <tr><td>Winnow</td><td class="num">retorno de<br>2x a 10x</td><td>Câmera e balança com IA na lixeira capturam item, peso, custo e motivo sem ninguém digitar. Corta 3% a 8% do custo de compra. O IKEA economizou US$ 37 milhões em 500 cozinhas</td></tr>
+          <tr><td>Choco / BlueCart</td><td class="num">grátis a baixo</td><td>Ordem de compra digital casada automaticamente com a nota que chegou, apontando divergência de preço e quantidade</td></tr>
+          <tr><td>SevenRooms</td><td class="num">US$ 400 a 1.200</td><td>Perfil de cliente com preferência, padrão de gasto e histórico, sem taxa por couvert. O dado é seu</td></tr>
+          <tr><td>OpenTable</td><td class="num">+ US$ 0,25 a 1,00<br>por couvert</td><td>Você paga por cabeça que ela te manda. Alcance grande, posse nenhuma</td></tr>
+          <tr><td>Sunday</td><td class="num">por transação</td><td>Pagar a conta por QR na mesa em menos de 10 segundos. 83% de quem escaneia paga ali, 67% deixa feedback e 12% deixa 5 estrelas no Google, de 5 a 10 vezes mais avaliação</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">Urgente</span>
+      <h2>O que quebra no seu PDV agora</h2>
+    </div>
+    <div class="split">
+      <div class="callout">
+        <p class="kicker">Prazo vencido em 3 de agosto de 2026</p>
+        <p>
+          O Ato Conjunto RFB/CGIBS nº 4 tornou obrigatórios os documentos fiscais
+          adaptados a IBS e CBS para NF-e modelo 55 e NFC-e modelo 65.
+        </p>
+        <p>
+          <strong>Um PDV desatualizado falha em três pontos:</strong> não envia o campo
+          <code>cClassTrib</code> e a NFC-e é rejeitada, não traz os campos novos de IBS e
+          CBS na nota, e não separa venda de salão de venda de delivery na emissão.
+        </p>
+        <p>
+          2026 tem caráter educativo. As multas começam em 2027. Essa é a janela, e é a
+          única.
+        </p>
+      </div>
+      <div class="col">
+        <p>
+          Tem a parte que dói mais no restaurante. A Lei Complementar 214/2025 dá redução
+          de 40% na alíquota de IBS e CBS sobre alimentação preparada, mas bebida alcoólica
+          fica na alíquota padrão e ainda pega Imposto Seletivo.
+        </p>
+        <p class="thesis" style="margin:1.75rem 0;">
+          Na mesma comanda, a pizza e a cerveja andam por <em>caminhos diferentes</em>.
+        </p>
+        <p>
+          Não é a nota que decide, é o cadastro do produto. Item a item. Este é o único
+          item verdadeiramente urgente desta pesquisa inteira, e é também o motivo pelo
+          qual trocar de PDV em 2026 é o pior timing possível: significa estrear um
+          sistema no meio da mudança fiscal mais profunda em quarenta anos.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">A resposta</span>
+      <h2>O que eu usaria de cada um, e como</h2>
+    </div>
+    <p class="lede">
+      Camada por camada, com a procedência de cada ideia marcada. Quase nada disso é
+      compra. Quase tudo é construção.
+    </p>
+
+    <div class="layers">
+
+      <div class="layer">
+        <div class="layer-tag">Camada 01 <b>Frente de caixa</b></div>
+        <div class="layer-body">
+          <h3>Ficar com o PDV que já roda, e cobrar quatro coisas</h3>
+          <div class="froms">
+            <span class="from">De: Aloha</span><span class="from">De: Lightspeed</span><span class="from">De: SpotOn</span><span class="from">De: Zig</span>
+          </div>
+          <p>
+            <strong>Do Aloha, o critério de escolha.</strong> Nota 9,0/10 de usabilidade no
+            terminal não é feature, é tempo de treinamento de garçom novo. Se o sistema
+            exige mais de uma semana para alguém lançar comanda sem errar, o sistema é o
+            problema. Ninguém mede isso.
+          </p>
+          <p>
+            <strong>Do Lightspeed, quatro relatórios</strong> que dá para construir sobre
+            dado exportado, sem trocar nada: lucro por item em vez de venda por item;
+            movimento em janelas de 15 minutos, que revela que a fila das 20h15 não é falta
+            de gente, é gargalo de forno; performance por garçom com foco em quem sobe
+            ticket; e padrão de cancelamento e desconto por operador, que é onde furo de
+            caixa mora.
+          </p>
+          <p>
+            <strong>Do SpotOn, o handheld de mesa.</strong> Fechar a conta na mesa corta o
+            tempo morto do fim da refeição, que é a parte que o cliente mais lembra e a que
+            mais trava giro no pico.
+          </p>
+          <p>
+            <strong>Do Zig, a comanda amarrada ao CPF.</strong> Eles vendem cashless de
+            balada, mas o efeito colateral é o que interessa: cada conta vira um cliente
+            identificado, sem cadastro e sem programa de fidelidade. Um campo no fechamento
+            de conta, e em um ano você tem a base que o restaurante nunca teve.
+          </p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-tag">Camada 02 <b>Cozinha</b></div>
+        <div class="layer-body">
+          <h3>SLA por prato, não tela na cozinha</h3>
+          <div class="froms"><span class="from">De: Colibri</span><span class="from">De: Square</span></div>
+          <p>
+            <strong>Do Colibri.</strong> Quase todo KDS mostra comanda em tela. O Colibri
+            distribui por estação com prioridade e prazo por prato, e essa é a diferença
+            entre uma tela e um sistema de produção. Numa pizzaria: forno, fria, sobremesa
+            e bar em filas distintas, cada uma com o seu relógio, e o tempo de prato como
+            KPI publicado no fim do turno. Não a média do restaurante, que esconde tudo.
+          </p>
+          <p>
+            <strong>Do Square, o roteamento de canal único.</strong> Salão, canal próprio e
+            delivery na mesma fila, priorizados por horário de retirada. O erro mais caro do
+            delivery é a cozinha tratar pedido de aplicativo como interrupção em vez de fila.
+          </p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-tag">Camada 03 <b>Canais</b></div>
+        <div class="layer-body">
+          <h3>Um cadastro só, e o pagamento virando avaliação</h3>
+          <div class="froms"><span class="from">De: Goomer</span><span class="from">De: Olo</span><span class="from">De: Sunday</span><span class="from">De: Anota AI</span></div>
+          <p>
+            <strong>Do Goomer e do Olo, a mesma lição dita duas vezes.</strong> O canal
+            próprio precisa usar exatamente o mesmo cadastro do salão. Um cardápio, um
+            preço, uma ficha técnica. Cadastros separados criam duas verdades e você passa o
+            resto da vida conciliando. O Olo levou isso ao extremo lançando um app de
+            consumidor sem comissão com o dado ficando no restaurante. Canal próprio não é
+            economia de comissão, é posse do cliente. A comissão é o efeito, não a causa.
+          </p>
+          <p>
+            <strong>Do Sunday, a jogada com melhor retorno desta pesquisa inteira.</strong>
+            83% de quem escaneia o QR paga ali, 67% deixa feedback e 12% deixa 5 estrelas no
+            Google, de 5 a 10 vezes mais avaliação. O ponto: o momento de pedir a avaliação
+            é o momento do pagamento, não depois, não por e-mail, não no dia seguinte. O
+            cliente está satisfeito, com o celular na mão. Mesmo sem contratar o Sunday, um
+            QR de pagamento que redireciona para o Google reproduz a maior parte do efeito.
+          </p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-tag">Camada 04 <b>Custo</b></div>
+        <div class="layer-body">
+          <h3>O MarginEdge, de graça e mais confiável</h3>
+          <div class="froms"><span class="from">De: MarginEdge</span><span class="from">De: Apicbase</span><span class="from">De: Winnow</span><span class="from">De: BlueCart</span></div>
+          <p>
+            O MarginEdge cobra US$ 400 por loja/mês para fotografar a nota do fornecedor e
+            devolvê-la digitalizada em 24 a 48 horas, com a receita se reprecificando
+            sozinha. <strong>No Brasil isso é melhor e é de graça: toda compra já vem com
+            XML de NF-e.</strong> Sem OCR, sem fotografia, sem esperar. O XML tem item,
+            quantidade, unidade e valor, estruturados, sem erro de leitura.
+          </p>
+          <p>
+            A rotina: lê os XMLs de entrada, casa cada item com o insumo da ficha técnica,
+            atualiza o custo e reprecifica todos os pratos que usam aquele insumo. E, junto,
+            recalcula Kasavana e Smith toda semana, porque a classificação só vale quando é
+            contínua: o insumo muda de preço e o prato muda de quadrante sem ninguém
+            perceber.
+          </p>
+          <p>
+            <strong>Do Apicbase, o teórico contra real com escopo curto.</strong> O erro é
+            tentar rastrear tudo, porque exige inventário completo e ninguém sustenta.
+            Escolha de cinco a oito insumos que concentram o custo e pese só eles,
+            semanalmente. Numa pizzaria: farinha, muçarela, tomate pelado, azeite e a
+            proteína mais cara. A diferença entre o que a ficha dizia e o que o estoque
+            entregou aponta para uma de quatro coisas: porção fora do padrão, quebra não
+            registrada, furo de caixa, ou ficha técnica errada.
+          </p>
+          <p>
+            <strong>Do Winnow, o método sem o hardware.</strong> Câmera com IA na lixeira
+            custa caro, e o grosso do ganho vem de algo simples: registrar o desperdício no
+            momento em que acontece, com o motivo junto. Balança na área de descarte e três
+            campos no fim do turno: item, peso, motivo. Motivos fechados, nada de texto
+            livre. Em um mês você sabe se o problema é previsão, execução ou compra. É 80%
+            do resultado por 0% do custo.
+          </p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-tag">Camada 05 <b>Financeiro</b></div>
+        <div class="layer-body">
+          <h3>DRE na segunda-feira, errado em 2%</h3>
+          <div class="froms"><span class="from">De: Restaurant365</span><span class="from">De: Toast Capital</span></div>
+          <p>
+            <strong>Do Restaurant365, o princípio e não o produto.</strong> US$ 469 a 689
+            por loja/mês com contrato plurianual é fora de escala para casa independente.
+            Mas a tese é correta: estoque e contabilidade precisam morar no mesmo banco de
+            dados, senão o DRE sempre chega tarde demais para servir para alguma coisa.
+          </p>
+          <p>
+            Então: DRE operacional semanal, não contábil mensal. Um número errado em 2% na
+            segunda vale dez vezes mais que o número exato no dia 20 do mês seguinte, porque
+            só um dos dois ainda dá para agir em cima.
+          </p>
+          <p>
+            <strong>Do Toast Capital, a lógica e não o crédito.</strong> Eles emprestam com
+            repagamento diário que flexiona com o caixa porque conhecem o faturamento diário
+            do cliente melhor que o próprio cliente. A meta não é pegar empréstimo, é chegar
+            nesse nível de conhecimento: saber, sem abrir planilha, quanto a casa gera por
+            dia da semana. Quem sabe isso negocia prazo com fornecedor de outro jeito.
+          </p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-tag">Camada 06 <b>Gente</b></div>
+        <div class="layer-body">
+          <h3>Escala puxada por previsão, e uma métrica só</h3>
+          <div class="froms"><span class="from">De: 7shifts</span><span class="from">De: Nory</span></div>
+          <p>
+            <strong>Do 7shifts.</strong> O auto-escalador dimensiona o turno por fluxo de
+            cliente e sazonalidade. A maioria dos restaurantes escala por hábito, e hábito é
+            a média de dezoito meses atrás. O dado para fazer isso você já tem: venda por dia
+            da semana e por faixa de hora. Cruzado com a escala, mostra em qual turno sobra
+            gente e em qual falta, e esses dois erros costumam conviver na mesma semana.
+          </p>
+          <p>
+            <strong>Do Nory, a métrica única.</strong> Nory não mede mão de obra e CMV
+            separados. Mede prime cost, a soma dos dois, contra uma meta. E o motivo é bom:
+            os dois se compensam. Automatizar preparo sobe o CMV e derruba a mão de obra.
+            Produzir interno faz o contrário. Olhar um sem o outro leva a decisão errada com
+            frequência.
+          </p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-tag">Camada 07 <b>Cliente</b></div>
+        <div class="layer-body">
+          <h3>Nunca alugue o cliente</h3>
+          <div class="froms"><span class="from">De: SevenRooms</span><span class="from">De: Resy</span><span class="from">De: Olo Engage</span></div>
+          <p>
+            <strong>Do SevenRooms, a regra e só a regra.</strong> O OpenTable cobra de
+            US$ 0,25 a US$ 1,00 por couvert que ele te manda. O SevenRooms cobra assinatura
+            e o dado é seu. Ferramenta enterprise não se justifica para casa independente,
+            mas a regra se justifica sempre: qualquer canal que cobre por cliente entregue
+            está te alugando a sua própria base, e a conta sobe justamente quando você cresce.
+          </p>
+          <p>
+            <strong>Do Resy, o perfil com três campos que importam:</strong> preferência,
+            restrição alimentar e histórico de visita. Não precisa de CRM. Precisa de
+            disciplina no momento da reserva e de um lugar para guardar. Reconhecer o
+            cliente na segunda visita é a coisa mais barata e de maior impacto que um
+            restaurante faz, e a que quase ninguém sustenta.
+          </p>
+          <p>
+            <strong>Do Olo Engage, o valor de vida e o risco de churn.</strong> Eles
+            calculam com machine learning. Você calcula com aritmética: frequência média,
+            ticket médio, tempo desde a última visita. Quem passou de duas vezes o intervalo
+            normal está saindo. É uma lista, não um algoritmo.
+          </p>
+        </div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-tag">Camada 08 <b>Inteligência</b></div>
+        <div class="layer-body">
+          <h3>Agente que cobra, não painel que informa</h3>
+          <div class="froms"><span class="from">De: Nory</span></div>
+          <p>
+            <strong>Do Nory, o desenho todo.</strong> É o produto mais bem pensado desta
+            pesquisa. Não é painel: é um time de assistentes, um para previsão, um para
+            escala, um para compra, um para nota, um para folha e um para compliance, todos
+            rodando contra uma meta de prime cost.
+          </p>
+          <p>
+            A diferença entre isso e um dashboard é a direção da conversa. O painel te mostra
+            que o CMV subiu. O agente te diz qual insumo subiu, quantos pratos ele afeta, o
+            que fazer nesta semana, e volta na semana seguinte para verificar se foi feito.
+          </p>
+          <p class="thesis" style="margin-top:1.5rem;">
+            É exatamente isso que dá para construir aqui, com uma vantagem: o Nory precisa
+            generalizar para milhares de clientes. <em>A gente não precisa generalizar para
+            ninguém.</em>
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">Execução</span>
+      <h2>A ordem importa mais que o escopo</h2>
+    </div>
+    <p class="lede">
+      Cada fase precisa entregar valor sozinha. Projeto de tecnologia em restaurante morre
+      na fase 2 quando a fase 1 não deu resultado visível.
+    </p>
+    <div class="phases">
+      <div class="phase">
+        <span class="when">Fase 0 · Esta semana</span>
+        <h3>Sem gastar nada</h3>
+        <ol>
+          <li>Cobrar do fornecedor do PDV a adequação a IBS e CBS, por escrito e com data</li>
+          <li>Conferir a classificação tributária item a item do cardápio</li>
+          <li>Ativar o registro de descarte: balança, três campos, motivos fechados</li>
+        </ol>
+      </div>
+      <div class="phase">
+        <span class="when">Fase 1 · 30 dias</span>
+        <h3>Enxergar</h3>
+        <ol>
+          <li>Os quatro relatórios do Lightspeed, construídos sobre a exportação do PDV</li>
+          <li>Kasavana e Smith recalculado toda semana, com o prato mudando de quadrante sozinho</li>
+          <li>QR de pagamento redirecionando para avaliação do Google</li>
+        </ol>
+      </div>
+      <div class="phase">
+        <span class="when">Fase 2 · 90 dias</span>
+        <h3>Automatizar o custo</h3>
+        <ol>
+          <li>O motor de XML: lê a NF-e de entrada, casa com o insumo, reprecifica a ficha técnica</li>
+          <li>Teórico contra real semanal nos cinco a oito insumos que concentram o custo</li>
+          <li>DRE operacional fechando toda segunda-feira</li>
+        </ol>
+      </div>
+      <div class="phase">
+        <span class="when">Fase 3 · 6 a 12 meses</span>
+        <h3>Antecipar</h3>
+        <ol>
+          <li>Previsão de demanda por dia e faixa de hora, alimentando a escala</li>
+          <li>Prime cost como meta única, acompanhado toda semana</li>
+          <li>O agente do Nory, versão caseira: lê venda, nota e contagem, aponta as três ações da semana e cobra as três da semana passada</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">Limites</span>
+      <h2>O que eu não faria</h2>
+    </div>
+    <div class="split">
+      <div class="nots">
+        <div class="not"><span class="x">×</span><p><strong>Não trocaria de PDV agora.</strong> A janela é 2027, depois que a poeira do IBS e da CBS assentar. Trocar sistema durante mudança fiscal é assumir dois riscos ao mesmo tempo para resolver um problema que não é do PDV.</p></div>
+        <div class="not"><span class="x">×</span><p><strong>Não pagaria por couvert.</strong> Nenhum canal deveria cobrar por cliente entregue, porque transforma a sua base em aluguel e o valor sobe justamente quando você cresce.</p></div>
+        <div class="not"><span class="x">×</span><p><strong>Não compraria plataforma completa de retaguarda.</strong> Restaurant365 e Crunchtime são infraestrutura de rede com dezenas de lojas. Para casa independente, o mesmo resultado sai de dado exportado mais construção própria, e sem contrato plurianual.</p></div>
+      </div>
+      <div class="nots">
+        <div class="not"><span class="x">×</span><p><strong>Não rastrearia estoque de tudo.</strong> Inventário completo semanal não se sustenta, e um controle que não se sustenta é pior que nenhum, porque gera número errado com cara de número certo. Cinco a oito insumos, sempre, é melhor que cinquenta, às vezes.</p></div>
+        <div class="not"><span class="x">×</span><p><strong>Não colocaria robô no WhatsApp antes de arrumar o cadastro.</strong> Automação construída sobre cardápio desatualizado escala o erro em vez do atendimento.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">Verificação</span>
+      <h2>Como saber se funcionou</h2>
+    </div>
+    <p class="lede">
+      Quatro números, medidos antes de começar e revisados toda semana. Se em noventa dias
+      eles não se moverem, o problema é o desenho, não a execução.
+    </p>
+    <div class="metrics">
+      <div class="metric">
+        <h3>Prime cost sobre a venda</h3>
+        <p>CMV mais mão de obra. A meta única do Nory. Os dois se compensam, então só a soma diz a verdade.</p>
+      </div>
+      <div class="metric">
+        <h3>CMV teórico contra CMV real</h3>
+        <p>O diagnóstico. Um CMV alto é sintoma. Essa diferença é a causa.</p>
+      </div>
+      <div class="metric">
+        <h3>Tempo de prato por estação no pico</h3>
+        <p>Onde a experiência quebra e o giro de mesa trava.</p>
+      </div>
+      <div class="metric">
+        <h3>Clientes identificados, e quantos voltaram</h3>
+        <p>O ativo que ninguém constrói porque não aparece no DRE.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Pesquisa de agosto de 2026 · 38 sistemas · fontes e documento completo em
+    <a href="https://github.com/70math-hash/sistema">github.com/70math-hash/sistema</a><br>
+    Preço de software envelhece rápido. Trate os números como ordem de grandeza, não como proposta comercial.
+  </footer>
+
+</div>
