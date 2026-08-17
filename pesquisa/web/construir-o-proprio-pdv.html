@@ -1,0 +1,917 @@
+<title>Construir o Próprio PDV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  /* ---------- tokens: herdados de stack-do-restaurante.html ---------- */
+  :root{
+    --bg:#F1F4F3;
+    --surface:#FFFFFF;
+    --surface-2:#E8EDEC;
+    --ink:#101D1C;
+    --ink-soft:#4C5B59;
+    --ink-faint:#7A8A87;
+    --rule:#D3DBD9;
+    --rule-soft:#E3E9E8;
+    --accent:#0B5F63;
+    --accent-ink:#0B5F63;
+    --accent-wash:#E0EDEC;
+    --brass:#7E6210;
+    --brass-wash:#F3EDDC;
+    --alert:#8C2F17;
+    --alert-wash:#F8E9E4;
+    --shadow:0 1px 2px rgba(16,29,28,.05), 0 8px 24px -16px rgba(16,29,28,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0C1312;
+      --surface:#131D1C;
+      --surface-2:#182322;
+      --ink:#E7EEEC;
+      --ink-soft:#9DAFAC;
+      --ink-faint:#6F817E;
+      --rule:#243130;
+      --rule-soft:#1B2625;
+      --accent:#59B8BC;
+      --accent-ink:#7ECBCE;
+      --accent-wash:#0F2C2C;
+      --brass:#C9A54E;
+      --brass-wash:#25200F;
+      --alert:#E08B70;
+      --alert-wash:#2A1710;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0C1312;
+    --surface:#131D1C;
+    --surface-2:#182322;
+    --ink:#E7EEEC;
+    --ink-soft:#9DAFAC;
+    --ink-faint:#6F817E;
+    --rule:#243130;
+    --rule-soft:#1B2625;
+    --accent:#59B8BC;
+    --accent-ink:#7ECBCE;
+    --accent-wash:#0F2C2C;
+    --brass:#C9A54E;
+    --brass-wash:#25200F;
+    --alert:#E08B70;
+    --alert-wash:#2A1710;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+  }
+
+  :root{
+    --sans:"Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    --serif:"Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+    --mono:ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--serif);
+    font-size:18px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:78rem;margin:0 auto;padding:0 clamp(1.1rem,4vw,3rem);}
+  .col{max-width:38rem;}
+
+  /* ---------- masthead ---------- */
+  header.mast{
+    border-bottom:1px solid var(--rule);
+    padding:clamp(2.5rem,7vw,5rem) 0 clamp(1.75rem,4vw,2.5rem);
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:.688rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin:0 0 1.4rem;
+  }
+  h1{
+    font-family:var(--sans);
+    font-weight:700;
+    letter-spacing:-.035em;
+    font-size:clamp(2.5rem,7vw,4.9rem);
+    line-height:.96;
+    margin:0 0 1.4rem;
+    text-wrap:balance;
+    max-width:15ch;
+  }
+  .standfirst{
+    font-size:clamp(1.06rem,2.2vw,1.32rem);
+    line-height:1.5;
+    color:var(--ink-soft);
+    margin:0 0 2.4rem;
+    max-width:44rem;
+  }
+  .facts{display:flex;flex-wrap:wrap;gap:0;}
+  .fact{
+    padding:0 1.6rem 0 0;
+    margin-right:1.6rem;
+    border-right:1px solid var(--rule);
+    margin-bottom:.9rem;
+  }
+  .fact:last-child{border-right:none;margin-right:0;padding-right:0;}
+  .fact b{
+    display:block;
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:1.65rem;
+    letter-spacing:-.02em;
+    line-height:1.1;
+    font-variant-numeric:tabular-nums;
+  }
+  .fact span{
+    font-family:var(--mono);
+    font-size:.66rem;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+
+  /* ---------- sections ---------- */
+  section{padding:clamp(2.8rem,6vw,4.6rem) 0;border-bottom:1px solid var(--rule-soft);}
+  section:last-of-type{border-bottom:none;}
+  .sec-head{display:flex;gap:1.1rem;align-items:baseline;margin-bottom:1.6rem;}
+  .sec-num{
+    font-family:var(--mono);
+    font-size:.7rem;
+    letter-spacing:.12em;
+    color:var(--ink-faint);
+    padding-top:.35rem;
+    white-space:nowrap;
+  }
+  h2{
+    font-family:var(--sans);
+    font-weight:700;
+    letter-spacing:-.028em;
+    font-size:clamp(1.65rem,3.6vw,2.5rem);
+    line-height:1.06;
+    margin:0;
+    text-wrap:balance;
+    max-width:22ch;
+  }
+  h3{
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:1.06rem;
+    letter-spacing:-.012em;
+    margin:0 0 .55rem;
+  }
+  p{margin:0 0 1.15rem;}
+  p:last-child{margin-bottom:0;}
+  .lede{font-size:1.14rem;color:var(--ink-soft);margin-bottom:1.7rem;}
+  strong{font-weight:400;color:var(--ink);box-shadow:inset 0 -.42em 0 var(--accent-wash);}
+  code{
+    font-family:var(--mono);
+    font-size:.82em;
+    background:var(--surface-2);
+    padding:.1em .34em;
+    border-radius:2px;
+  }
+
+  /* ---------- evidence chips: the spine of this page ---------- */
+  .chip{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:.63rem;
+    letter-spacing:.11em;
+    text-transform:uppercase;
+    padding:.2em .5em;
+    border-radius:2px;
+    vertical-align:.12em;
+    white-space:nowrap;
+  }
+  .chip.lido{background:var(--accent-wash);color:var(--accent-ink);}
+  .chip.ind{background:var(--brass-wash);color:var(--brass);}
+  .chip.open{background:var(--alert-wash);color:var(--alert);}
+
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:1.4rem;
+    padding:1.2rem 1.3rem;
+    background:var(--surface);
+    box-shadow:var(--shadow);
+    margin-bottom:2.2rem;
+  }
+  .legend div{max-width:15rem;}
+  .legend p{
+    font-family:var(--sans);
+    font-size:.84rem;
+    color:var(--ink-soft);
+    margin:.45rem 0 0;
+    line-height:1.45;
+  }
+
+  /* ---------- tables ---------- */
+  .scroll{overflow-x:auto;margin:0 0 .6rem;}
+  table{border-collapse:collapse;width:100%;min-width:34rem;font-family:var(--sans);}
+  th{
+    text-align:left;
+    font-family:var(--mono);
+    font-size:.64rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    font-weight:400;
+    padding:0 1rem .6rem 0;
+    border-bottom:1px solid var(--rule);
+    vertical-align:bottom;
+  }
+  td{
+    padding:.8rem 1rem .8rem 0;
+    border-bottom:1px solid var(--rule-soft);
+    font-size:.9rem;
+    line-height:1.45;
+    color:var(--ink-soft);
+    vertical-align:top;
+  }
+  td:first-child{color:var(--ink);}
+  td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.84rem;white-space:nowrap;}
+  .caption{
+    font-family:var(--mono);
+    font-size:.66rem;
+    letter-spacing:.06em;
+    color:var(--ink-faint);
+    margin:0;
+  }
+  .dead{text-decoration:line-through;color:var(--ink-faint);}
+
+  /* ---------- verdict reversal ---------- */
+  .verdicts{display:flex;flex-direction:column;gap:0;margin-bottom:.8rem;}
+  .verdict{
+    display:grid;
+    grid-template-columns:1fr 8.5rem;
+    gap:1.2rem;
+    padding:1.05rem 0;
+    border-bottom:1px solid var(--rule-soft);
+    align-items:start;
+  }
+  .verdict:first-child{border-top:1px solid var(--rule);}
+  .verdict p{
+    font-family:var(--sans);
+    font-size:.93rem;
+    color:var(--ink-soft);
+    margin:0;
+    line-height:1.45;
+  }
+  .verdict p b{color:var(--ink);font-weight:700;}
+  .swap{
+    font-family:var(--mono);
+    font-size:.68rem;
+    letter-spacing:.06em;
+    line-height:1.7;
+    text-align:right;
+  }
+  .swap s{color:var(--ink-faint);}
+  .swap em{font-style:normal;display:block;color:var(--accent-ink);}
+  .swap em.part{color:var(--brass);}
+
+  /* ---------- stat pair ---------- */
+  .pair{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));
+    gap:1px;
+    background:var(--rule);
+    box-shadow:var(--shadow);
+    margin-bottom:1.1rem;
+  }
+  .stat{background:var(--surface);padding:1.5rem 1.4rem;}
+  .stat .k{
+    font-family:var(--mono);
+    font-size:.64rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    display:block;
+    margin-bottom:.55rem;
+  }
+  .stat .v{
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:2.4rem;
+    letter-spacing:-.03em;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+    display:block;
+  }
+  .stat .n{
+    font-family:var(--sans);
+    font-size:.83rem;
+    color:var(--ink-soft);
+    display:block;
+    margin-top:.5rem;
+    line-height:1.4;
+  }
+  .stat.good .v{color:var(--accent-ink);}
+  .stat.bad .v{color:var(--alert);}
+
+  /* ---------- callout ---------- */
+  .callout{
+    background:var(--surface);
+    padding:1.5rem 1.5rem;
+    box-shadow:var(--shadow);
+    margin:1.8rem 0;
+    border-left:2px solid var(--accent);
+  }
+  .callout.warn{border-left-color:var(--alert);}
+  .callout .kicker{
+    font-family:var(--mono);
+    font-size:.66rem;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+    color:var(--accent-ink);
+    margin:0 0 .6rem;
+  }
+  .callout.warn .kicker{color:var(--alert);}
+  .callout p{font-size:1rem;color:var(--ink-soft);margin-bottom:.8rem;}
+  .callout p:last-child{margin-bottom:0;}
+
+  /* ---------- layers ---------- */
+  .layers{display:flex;flex-direction:column;gap:0;}
+  .layer{
+    display:grid;
+    grid-template-columns:9.5rem 1fr;
+    gap:1.6rem;
+    padding:1.5rem 0;
+    border-bottom:1px solid var(--rule-soft);
+  }
+  .layer:first-child{border-top:1px solid var(--rule);}
+  .layer-tag{
+    font-family:var(--mono);
+    font-size:.68rem;
+    letter-spacing:.11em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    padding-top:.28rem;
+  }
+  .layer-tag b{display:block;color:var(--accent-ink);font-weight:400;margin-top:.3rem;}
+  .layer-body p{font-size:1.02rem;color:var(--ink-soft);margin-bottom:.85rem;}
+  .layer-body p:last-child{margin-bottom:0;}
+
+  /* ---------- ordered questions ---------- */
+  ol.qs{margin:0;padding:0;list-style:none;counter-reset:q;}
+  ol.qs li{
+    counter-increment:q;
+    display:grid;
+    grid-template-columns:2.2rem 1fr;
+    gap:.9rem;
+    padding:1.05rem 0;
+    border-bottom:1px solid var(--rule-soft);
+  }
+  ol.qs li:first-child{border-top:1px solid var(--rule);}
+  ol.qs li::before{
+    content:counter(q,decimal-leading-zero);
+    font-family:var(--mono);
+    font-size:.72rem;
+    color:var(--ink-faint);
+    padding-top:.3rem;
+  }
+  ol.qs p{font-size:.98rem;color:var(--ink-soft);margin:0;}
+  ol.qs p b{color:var(--ink);font-weight:700;}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:2.4rem;}
+
+  footer{
+    border-top:1px solid var(--rule);
+    padding:2.4rem 0 3.6rem;
+    font-family:var(--sans);
+    font-size:.85rem;
+    color:var(--ink-faint);
+  }
+  footer p{max-width:44rem;margin-bottom:.7rem;}
+  footer a{color:var(--accent-ink);}
+
+  @media (max-width:52rem){
+    .split{grid-template-columns:1fr;gap:1.6rem;}
+    .layer{grid-template-columns:1fr;gap:.6rem;}
+    .layer-tag{padding-top:0;}
+    .layer-tag b{display:inline;margin-left:.5rem;}
+    .verdict{grid-template-columns:1fr;gap:.5rem;}
+    .swap{text-align:left;}
+    .swap em{display:inline;margin-left:.4rem;}
+  }
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <p class="eyebrow">Pesquisa de engenharia · 17 de agosto de 2026</p>
+    <h1>Construir o próprio PDV</h1>
+    <p class="standfirst">
+      O que precisa ser construído para ter um sistema de frente de caixa próprio,
+      em que ordem, e onde estão as armadilhas. Duas ondas de pesquisa, verificação
+      adversarial, e uma lição de método que quase custou a decisão fiscal inteira.
+    </p>
+    <div class="facts">
+      <div class="fact"><b>63</b><span>afirmações extraídas</span></div>
+      <div class="fact"><b>25</b><span>verificadas em 3 votos</span></div>
+      <div class="fact"><b>13</b><span>refutadas na 1ª onda</span></div>
+      <div class="fact"><b>4 de 5</b><span>revertidas na 2ª</span></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>O método falhou antes do conteúdo</h2>
+    </div>
+    <div class="col">
+      <p class="lede">
+        A primeira onda derrubou 13 de 25 afirmações. Parecia rigor. Era ambiente.
+      </p>
+      <p>
+        A política de saída deste ambiente bloqueia <code>gov.br</code>,
+        <code>developer.ifood.com.br</code>, <code>projetoacbr.com.br</code>,
+        <code>altec.ws</code> e a maioria dos sites de fornecedor. Os verificadores não
+        conseguiam reabrir a fonte, então derrubavam por falta de prova. O problema é que
+        <strong>falso negativo tem exatamente a mesma cara de fato refutado.</strong>
+      </p>
+      <p>
+        Reverifiquei as cinco mais suspeitas pelo único canal que funciona, que é ler
+        código direto no GitHub. O resultado abaixo é o que fez a decisão fiscal sair do
+        lugar.
+      </p>
+    </div>
+
+    <div class="verdicts">
+      <div class="verdict">
+        <p><b>O ACBr é LGPL 2.1</b> e permite linkar num PDV proprietário sem abrir o código.
+        Lido no cabeçalho de <code>ACBrBase.pas</code> e no <code>LICENSE</code> de 504 linhas
+        da organização oficial.</p>
+        <div class="swap"><s>refutada 0-3</s><em>confirmada</em></div>
+      </div>
+      <div class="verdict">
+        <p><b>O iFood exige polling a cada 30 segundos</b>, e a loja sai do ar se ele parar.
+        O intervalo estava literalmente no código de dois SDKs abertos, como
+        <code>await asyncio.sleep(30)</code>.</p>
+        <div class="swap"><s>refutada 0-3</s><em>confirmada</em></div>
+      </div>
+      <div class="verdict">
+        <p><b>O ACBrPosPrinter vive no mesmo binário do emissor.</b> O DataModule da
+        ACBrLibNFe instancia o componente e liga o DANFE NFC-e em ESC/POS.</p>
+        <div class="swap"><s>refutada 0-3</s><em>confirmada</em></div>
+      </div>
+      <div class="verdict">
+        <p><b>O split payment v1.0 não cobre cartão.</b> Cobre boleto, Pix nas três formas,
+        TED e TEF. Cartão ficou para fase posterior, sem data.</p>
+        <div class="swap"><s>refutada 1-2</s><em>confirmada</em></div>
+      </div>
+      <div class="verdict">
+        <p><b>O FloCafe é MIT</b> e a stack confere, mas a impressão <em>não</em> usa
+        <code>node-thermal-printer</code>, apesar de o README do próprio projeto afirmar
+        isso. O lockfile não tem a dependência e o código a cita como abordagem descartada.</p>
+        <div class="swap"><s>refutada 1-2</s><em class="part">6 de 7 elementos</em></div>
+      </div>
+    </div>
+    <p class="caption">Vereditos da primeira onda riscados. À direita, o resultado da releitura contra código-fonte.</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>A tela de venda não é o projeto</h2>
+    </div>
+    <div class="col">
+      <p class="lede">
+        É a parte fácil, e a única que dá para ver de fora. Por isso todo mundo subestima
+        o resto.
+      </p>
+    </div>
+    <div class="layers">
+      <div class="layer">
+        <div class="layer-tag">Difícil 1<b>sincronização</b></div>
+        <div class="layer-body">
+          <p>
+            Não é salvar local e mandar depois. É decidir o que acontece quando dois garçons
+            lançam item na mesma mesa com o link caído.
+          </p>
+          <p>
+            O PowerSync resolve o transporte, com SQLite embarcado e fila persistente que
+            sobrevive a reinício. Mas a fila é <strong>FIFO bloqueante</strong>: um pedido
+            malformado numa terça trava a subida de todos os seguintes. Eles continuam
+            gravados no terminal e param de subir, e ninguém percebe até o fechamento não
+            bater. <span class="chip lido">lido</span>
+          </p>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-tag">Difícil 2<b>fiscal</b></div>
+        <div class="layer-body">
+          <p>
+            Emissão, numeração, contingência, e um alvo em movimento chamado reforma
+            tributária. É o módulo que trava todos os outros, e por isso é o primeiro a
+            ser construído, nunca o último.
+          </p>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-tag">Difícil 3<b>homologação</b></div>
+        <div class="layer-body">
+          <p>
+            Cada integração é um portão com gente do outro lado. A Toast só libera escrita
+            na API depois de certificação formal. O iFood exige CNPJ e testa o aplicativo
+            inteiro, não as chamadas de API.
+          </p>
+          <p>
+            <strong>Construir o próprio PDV não elimina a dependência de aprovação de
+            terceiros, apenas muda de quem você depende.</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>A camada fiscal destravou, e ficou urgente</h2>
+    </div>
+
+    <div class="legend">
+      <div>
+        <span class="chip lido">lido</span>
+        <p>Arquivo ou código efetivamente aberto. Na prática, GitHub ou dado nosso.</p>
+      </div>
+      <div>
+        <span class="chip ind">indício</span>
+        <p>Veio de resumo de busca. Não é citação literal.</p>
+      </div>
+      <div>
+        <span class="chip open">em aberto</span>
+        <p>Bloqueia decisão e precisa de resposta antes de virar premissa.</p>
+      </div>
+    </div>
+
+    <div class="col">
+      <h3>O ACBr resolve, com uma condição que quase todo resumo omite</h3>
+      <p>
+        A licença é LGPL 2.1 e a seção 6 permite distribuir o seu PDV sob termos
+        proprietários. Mas como os componentes são Pascal compilado <em>estaticamente</em>
+        dentro do executável, a via limpa não se aplica ao uso clássico.
+        <strong>Quem quer código fechado sem obrigações extras consome via ACBrLib, a
+        DLL.</strong> Não é detalhe: é a diferença entre ter que entregar o código-objeto do
+        seu app em forma relinkável ou não ter obrigação nenhuma. <span class="chip lido">lido</span>
+      </p>
+      <p>
+        E vem muito junto: <code>ACBrPosPrinter</code> para ESC/POS no mesmo binário do
+        emissor, <code>ACBrTEFD</code>, <code>ACBrPIXCD</code> para Pix com QR dinâmico,
+        <code>AbecsPinpad</code> e <code>ACBrOpenDelivery</code>. Tudo LGPL, custo de licença
+        zero.
+      </p>
+    </div>
+
+    <div class="callout warn">
+      <p class="kicker">Armadilha de versão</p>
+      <p>
+        O espelho do ACBr no GitHub declara conformidade com a NT 2025.002 na
+        <strong>versão 1.20, de agosto de 2025</strong>. A NT vigente está na
+        <strong>v1.51</strong>. São doze meses e meio de defasagem, atravessando justamente
+        o go-live do IBS e da CBS.
+      </p>
+      <p>
+        Quem usar ACBr precisa baixar do SVN oficial, não do GitHub. E vale a regra geral:
+        <strong>"suporta a NT 2025.002" sem número de versão não significa nada.</strong>
+      </p>
+    </div>
+
+    <div class="col">
+      <h3>SAT e MFe morreram, e isso apaga requisitos</h3>
+      <p>
+        São Paulo encerrou o CF-e-SAT em 1º de janeiro de 2026, sem prorrogação. O Ceará
+        bloqueou a emissão de CF-e em 28 de janeiro. Para um PDV novo, "cobre SAT?" virou
+        pergunta irrelevante. O requisito real é <strong>NFC-e mais contingência offline
+        mais NT 2025.002</strong>. <span class="chip ind">indício</span>
+      </p>
+      <h3>E a QT é Lucro Real, que é o pior cenário de prazo</h3>
+      <p>
+        A dispensa durante 2026 vale para Simples Nacional e MEI, que só entram em 4 de
+        janeiro de 2027. A QT não está nesse grupo. Para o Regime Normal a obrigação legal
+        de destaque de IBS e CBS na NFC-e <strong>já existe hoje</strong>. O que a NT v1.51
+        prorrogou foi o travamento técnico na autorização, não a obrigação de emitir com os
+        campos.
+      </p>
+    </div>
+
+    <div class="callout warn">
+      <p class="kicker">O item mais urgente desta pesquisa</p>
+      <p>
+        A NFC-e da QT deveria estar saindo com os grupos <code>gIBSCBS</code>,
+        <code>gIBSUF</code>, <code>gIBSMun</code> e <code>gCBS</code> preenchidos, e com
+        <code>CST</code> mais <code>cClassTrib</code> cadastrados por produto.
+        <strong>O Altec já emite assim?</strong> Se ainda não, isso não é risco futuro, é
+        exposição corrente. <span class="chip open">em aberto</span>
+      </p>
+    </div>
+
+    <div class="col">
+      <p>
+        Uma consequência de projeto: um PDV construído a partir de 2027 para contribuinte de
+        Lucro Real nasce tendo que emitir no layout completo da reforma desde o primeiro
+        dia. Não existe fase de carência para aprender o layout com volume baixo. Em
+        compensação, a QT toma crédito sobre as aquisições, o que faz o XML de NF-e de
+        entrada valer duas vezes: ele alimenta o custo da ficha técnica e alimenta o crédito.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>O Altec, com evidência de primeira mão</h2>
+    </div>
+    <div class="col">
+      <p class="lede">
+        A única parte com prova direta, e ela não veio da web. Veio das planilhas
+        exportadas e das fichas técnicas.
+      </p>
+      <p>
+        O motor de custo faz <code>quantidade × preço</code>, quando o correto é
+        <code>(quantidade × preço) ÷ rendimento</code>.
+        <strong>O Altec não divide pelo rendimento líquido.</strong> Todo insumo com aparas,
+        cascas ou talos tem custo subestimado. <span class="chip lido">lido</span>
+      </p>
+    </div>
+
+    <div class="pair">
+      <div class="stat good">
+        <span class="k">CMV na tela do Altec</span>
+        <span class="v">26,4%</span>
+        <span class="n">Dentro da meta. Decisão: manter a ficha.</span>
+      </div>
+      <div class="stat bad">
+        <span class="k">CMV real</span>
+        <span class="v">32,5%</span>
+        <span class="n">Fora da meta. Decisão: reformular o prato.</span>
+      </div>
+    </div>
+    <p class="caption">Salada Caprese. A divergência vem do manjericão, com rendimento de 60%.</p>
+
+    <div class="col" style="margin-top:1.8rem;">
+      <p>
+        <strong>O sistema induz à decisão errada.</strong> E existe o erro na direção
+        contrária: em produção intermediária, se o campo de rendimento fica vazio, o sistema
+        divide por 1 kg default sem alertar. Na QT isso já foi auditado e as fichas estão
+        preenchidas, mas fica a regra de projeto:
+        <strong>campo que altera custo não pode ter default silencioso.</strong> Ou o sistema
+        exige o valor, ou avisa que assumiu um.
+      </p>
+      <h3>Não há API, e isso agora é premissa fixa</h3>
+      <p>
+        Confirmado por quem usa o sistema: <strong>a saída de dado é somente relatório.</strong>
+        O que existe são conectores fechados que a própria Altec mantém para os marketplaces,
+        o que é integração de produto, não superfície programável entregue ao cliente.
+      </p>
+      <p>
+        Cuidado com um homônimo: a organização <code>github.com/altec-sistemas</code> tem 22
+        repositórios públicos e <strong>não é a Altec de restaurantes</strong>. São SDKs do
+        gateway de pagamento PAGGI. Uma pesquisa superficial concluiria que eles têm SDK
+        público, e seria falso. <span class="chip lido">lido</span>
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2>O padrão que explica o mercado inteiro</h2>
+    </div>
+    <div class="col">
+      <p class="lede">
+        Quase toda API de restaurante no Brasil é de entrada, não de saída.
+      </p>
+      <p>
+        Saipos, Teknisa, TOTVS Chef e Consumer têm todas o mesmo desenho: servem para um
+        terceiro empurrar pedido para dentro do PDV. Quase nenhuma serve para ler venda,
+        estoque ou cliente. <strong>A integração existe para o fluxo de pedido do fornecedor,
+        não para a sua portabilidade.</strong> Nenhum dos treze sistemas analisados documenta
+        export completo em formato aberto. <span class="chip ind">indício</span>
+      </p>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Fornecedor</th>
+            <th>Preço mensal</th>
+            <th>Fiscal incluso</th>
+            <th>Saída de dado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>TOTVS Chef</td>
+            <td class="num">sob consulta</td>
+            <td>Módulo separado</td>
+            <td>Melhor lead: API "Capa Venda", não validada</td>
+          </tr>
+          <tr>
+            <td>GrandChef</td>
+            <td class="num">R$ 29,90 a 99,90</td>
+            <td>Adicional pago</td>
+            <td>Swagger público por tenant, não validado</td>
+          </tr>
+          <tr>
+            <td>Colibri</td>
+            <td class="num">R$ 80 a 1.500</td>
+            <td>Nativo, todos os estados</td>
+            <td>Host da doc não resolve em DNS</td>
+          </tr>
+          <tr>
+            <td>Saipos</td>
+            <td class="num">a partir de R$ 240,79</td>
+            <td>Módulo próprio</td>
+            <td>API só de entrada de pedido</td>
+          </tr>
+          <tr>
+            <td>ControleNaMão</td>
+            <td class="num">R$ 79,90 a 159,90</td>
+            <td>A partir do plano intermediário</td>
+            <td>Sem API pública documentada</td>
+          </tr>
+          <tr>
+            <td>Cardápio Web</td>
+            <td class="num">R$ 169,99 a 269,99</td>
+            <td>Módulo extra</td>
+            <td>sem dado</td>
+          </tr>
+          <tr>
+            <td>Yooga</td>
+            <td class="num">R$ 249,00 a 269,00</td>
+            <td>Listado, não confirmado</td>
+            <td>Nenhum portal localizado</td>
+          </tr>
+          <tr>
+            <td>Altec / Next</td>
+            <td class="num">sob consulta</td>
+            <td>NF-e e NFC-e</td>
+            <td class="dead">Somente relatório</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Recorte da tabela completa. Todos os preços são indício de busca, nunca tabela vigente. Exigir proposta escrita.</p>
+
+    <div class="callout warn" style="margin-top:2rem;">
+      <p class="kicker">Duas coisas que a consolidação mudou</p>
+      <p>
+        O iFood comprou Opdv, Saipos e 3S Checkout em 2024, e a Anota AI depois. A Linx
+        detém Degust e Menew. <strong>Quem usa PDV do grupo iFood entrega ao mesmo grupo o
+        dado de venda de salão e de delivery.</strong>
+      </p>
+      <p>
+        E a Nuvem Fiscal, que era emissor fiscal em nuvem, foi desativada em 31 de julho de
+        2026. Operando normal em abril, inexistente em agosto. É a prova empírica do risco
+        de depender de um endpoint único de terceiro para toda a emissão.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <h2>O que eu construiria</h2>
+    </div>
+    <div class="col">
+      <p class="lede">
+        As partes difíceis de um PDV são comoditizadas. As partes diferenciadoras não
+        dependem de homologação de ninguém.
+      </p>
+      <p>
+        Fiscal, TEF e integração de marketplace são exatamente onde o melhor resultado
+        possível é empatar com o mercado. Custo real por prato, previsão de demanda e o
+        agente que diz o que fazer nesta semana são exatamente o que ninguém vende bem.
+        <strong>Construir um PDV do zero é gastar o orçamento inteiro nas três partes onde
+        você só pode empatar.</strong>
+      </p>
+    </div>
+
+    <div class="layers">
+      <div class="layer">
+        <div class="layer-tag">Camada 0<b>comprada</b></div>
+        <div class="layer-body">
+          <p>
+            O PDV como eletrodoméstico fiscal: emitir nota, passar cartão, receber pedido.
+            Critério número um de escolha deixa de ser funcionalidade e passa a ser
+            <strong>exportação completa dos dados</strong>.
+          </p>
+          <p>
+            O Altec reprovou nesse critério. Isso não obriga a trocar agora, porque relatório
+            exportado ainda é dado. Mas fixa que o histórico precisa ser baixado e arquivado
+            por nossa conta, já que sem API não existe outro backup do seu próprio dado.
+          </p>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-tag">Camada 1<b>construída</b></div>
+        <div class="layer-body">
+          <p>
+            A espinha de dados. Um repositório de eventos que ingere venda item a item, XML
+            de NF-e de entrada e contagem de estoque. Aqui não existe homologação e dá para
+            começar sem pedir licença a ninguém.
+          </p>
+          <p>
+            <strong>Começa pelo parser do R3 casado por ID de produto</strong>, nunca por
+            nome, com o CMV real recalculado por fora corrigindo o rendimento.
+          </p>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-tag">Camada 2<b>construída</b></div>
+        <div class="layer-body">
+          <p>
+            A inteligência: reprecificação automática de ficha técnica pelo XML de entrada,
+            Kasavana e Smith contínuo, teórico contra real, e o DRE operacional na
+            segunda-feira.
+          </p>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-tag">Só depois<b>PDV próprio</b></div>
+        <div class="layer-body">
+          <p>
+            E a ordem não é negociável: microserviço fiscal primeiro, porque é o que trava
+            tudo. Depois captura de pedido offline-first. Depois KDS. Marketplace por último,
+            via contrato Open Delivery.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p class="kicker">O atalho, que é a única rota incremental que apareceu</p>
+      <p>
+        O Open Delivery é padrão aberto da Abrasel onde <strong>você hospeda os
+        endpoints</strong>. Dá para construir algo que fala o padrão e recebe pedido de
+        marketplace sem ser um PDV completo, com cada etapa entregando algo em produção em
+        vez de exigir o sistema inteiro pronto antes da primeira homologação.
+      </p>
+      <p>
+        E o <code>ACBrOpenDelivery</code> existe, sob LGPL, pronto para avaliar. Falta
+        resolver que não há ACBrLib para esse módulo, então ele só é acessível na suíte de
+        componentes Pascal. <span class="chip open">em aberto</span>
+      </p>
+    </div>
+
+    <div class="col">
+      <h3>E canal próprio antes de marketplace</h3>
+      <p>
+        O iFood custa entre 20% e 32% do faturamento do canal, somando comissão, pagamento
+        online e antecipação. Cada real migrado para canal próprio vale três a quatro vezes
+        mais em margem que um real novo no marketplace.
+        <strong>Um PDV próprio que só sabe falar com marketplace nasce com o problema que
+        deveria resolver.</strong>
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">07</span>
+      <h2>O que falta responder</h2>
+    </div>
+    <div class="col">
+      <p class="lede">
+        Duas perguntas saíram da lista: a QT é Lucro Real, então a obrigatoriedade não é
+        adiada, e o Altec só exporta relatório, então a espinha de dados entra pelo parser.
+      </p>
+    </div>
+    <ol class="qs">
+      <li><p><b>O Altec já emite NFC-e com os grupos de IBS e CBS?</b> Único item que é exposição corrente e não decisão de projeto. Pedir por escrito, com a versão da NT que implementaram e um XML de venda recente para conferir.</p></li>
+      <li><p><b>Qual versão da NT 2025.002 o ACBr do trunk2 suporta hoje?</b> O espelho do GitHub está em v1.20 e a NT está em v1.51. Conferir no SVN oficial.</p></li>
+      <li><p><b>O ACBrOpenDelivery serve, e como usar sem ACBrLib?</b> É o que viabiliza a rota incremental.</p></li>
+      <li><p><b>Requisitos de webhook do iFood</b> e o que o sandbox permite exercitar antes da homologação. Sem isso não dá para sequenciar 2027.</p></li>
+      <li><p><b>Cotação de adquirência.</b> MDR por bandeira, prazo de liquidação, custo de antecipação. São três cotações, não busca na web.</p></li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>
+      Duas ondas de pesquisa. A primeira com seis ângulos, 29 fontes lidas, 63 afirmações e
+      verificação adversarial em três votos. A segunda com sete frentes de levantamento e
+      cinco reverificações dirigidas contra código-fonte.
+    </p>
+    <p>
+      Toda a seção comercial é indício: nenhum site de fornecedor, nenhum PDF de norma e
+      nenhuma página de reclamação foi aberta. Preço serve para negociar, nunca como tabela
+      vigente. A camada de reforma tributária é a mais volátil de todas, com documentação
+      técnica publicada dois meses antes desta pesquisa para um regime que começa a valer
+      em 2027.
+    </p>
+    <p>
+      Documento-fonte em <code>pesquisa/construir-o-proprio-pdv.md</code>. Levantamento
+      comercial em <code>pesquisa/fornecedores-br-precos-e-apis.md</code>. Material bruto com
+      as 63 afirmações e citações literais em <code>pesquisa/fontes/</code>.
+      Companheiro desta página: <em>O Stack do Restaurante</em>.
+    </p>
+    <p>Nada aqui é decisão tomada. É material para decidir.</p>
+  </footer>
+</div>

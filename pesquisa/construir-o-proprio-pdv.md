@@ -260,12 +260,36 @@ leitura da v1.51 prevalece.
 O que não mudou: a obrigação legal de destaque existe desde janeiro de 2026. O que se
 prorrogou foi o travamento técnico na autorização, não a obrigação.
 
-**E tem a variável que mais importa para a QT: CRT 1, 2 e 4, que são Simples Nacional e
-MEI, estão dispensados durante 2026 e entram em 04/01/2027**, pelo art. 348 da LC
-214/2025. A NT que detalha Simples e MEI ainda não foi publicada. Se o CNPJ da QT é
-Simples, a urgência de 2026 cai drasticamente e a janela real é a virada de 2027.
-**[em aberto]** Confirmar o regime do CNPJ é pergunta de cinco minutos e muda o
-cronograma inteiro.
+**E aqui a resposta é o pior cenário possível de cronograma: a QT é Lucro Real, ou seja,
+CRT 3, Regime Normal.**
+
+A dispensa durante 2026 vale para CRT 1, 2 e 4, que são Simples Nacional e MEI, e que só
+entram em 04/01/2027 pelo art. 348 da LC 214/2025. **A QT não está nesse grupo.** Para o
+Regime Normal a obrigatoriedade começou no início de 2026, e a obrigação legal de destaque
+de IBS e CBS na NFC-e **já existe hoje**. O que a NT v1.51 prorrogou foi o travamento
+técnico na autorização, que é a rejeição que impede o documento de ser autorizado, não a
+obrigação de emitir com os campos.
+
+Duas consequências, e as duas invertem o que eu tinha escrito antes.
+
+**A primeira é operacional e é para agora, não para 2027.** A NFC-e da QT deveria estar
+saindo com os grupos `gIBSCBS`, `gIBSUF`, `gIBSMun` e `gCBS` preenchidos, e com `CST` mais
+`cClassTrib` cadastrados por produto. A pergunta urgente virou: **o Altec já emite assim?**
+Se ele ainda não emite, isso não é risco futuro, é exposição corrente, e vira o item mais
+urgente da lista inteira deste documento. **[em aberto]**
+
+**A segunda é de projeto.** Um PDV construído a partir de 2027 para um contribuinte de
+Lucro Real nasce tendo que emitir no layout completo da reforma desde o primeiro dia. Não
+existe fase de carência para aprender o layout com volume baixo, que é o alívio que um
+optante do Simples teria. Isso reforça a recomendação da seção 8: a camada fiscal é o
+primeiro módulo a ser construído, não o último, e usar emissor pronto em vez de escrever o
+XML na mão deixa de ser conveniência e passa a ser proteção.
+
+Uma nota lateral que ajuda no resto do desenho: como Lucro Real, a QT toma crédito sobre
+as aquisições sujeitas a IBS e CBS pelo art. 57, o que torna a captura estruturada do XML
+de NF-e de entrada duplamente valiosa. O mesmo dado que alimenta o custo de ficha técnica
+alimenta o crédito. Já o art. 276 continua valendo contra: o cliente pessoa jurídica não
+toma crédito da refeição.
 
 ### O regime de bares e restaurantes vira requisito de cadastro **[indício]**
 
@@ -425,15 +449,25 @@ batelada de R$ 95,25 com rendimento real de 2,2 kg deveria custar R$ 43,30 por q
 foi registrada a R$ 108,79, ou seja, 251% superestimada. O Creme de Abobrinha caiu de
 R$ 20,44 para R$ 9,73 por quilo depois que o campo foi preenchido.
 
-Aqui o erro é para cima, ao contrário do rendimento. **Combinados, os dois defeitos tornam
-o CMV do Altec não confiável nos dois sentidos até auditoria ficha a ficha.**
+Aqui o erro é para cima, ao contrário do rendimento.
 
-### Não há API, e a exportação é dump de relatório **[lido e indício]**
+**Na QT isso já foi auditado e as fichas intermediárias estão preenchidas.** Fica
+registrado como comportamento conhecido do sistema, não como pendência: é armadilha para
+ficha nova e para quem replicar o cadastro, e é o tipo de default silencioso que um sistema
+próprio não deve reproduzir. **A regra de projeto que sai daqui: campo que altera custo
+não pode ter default silencioso. Ou o sistema exige o valor, ou ele avisa que assumiu um.**
+
+### Não há API, e a exportação é dump de relatório **[confirmado pelo cliente]**
 
 Quatro buscas dirigidas não retornaram portal de desenvolvedor, Swagger, coleção Postman,
-referência de endpoint ou esquema de autenticação. O que existe são conectores fechados
+referência de endpoint ou esquema de autenticação. **Confirmado diretamente por quem usa o
+sistema: a saída de dado é somente relatório.** O que existe são conectores fechados
 mantidos pela própria Altec para os marketplaces, o que é integração de produto e não
 superfície programável entregue ao cliente.
+
+Isso encerra a pergunta que estava no topo da lista de pendências e fixa a premissa do
+projeto: **qualquer coisa construída por cima do Altec entra pelo relatório exportado, e
+por mais nada.** Não é limitação a contornar depois, é a fundação do desenho.
 
 Cuidado com um homônimo: a organização `github.com/altec-sistemas` tem 22 repositórios
 públicos, incluindo `hub-api-docs`. **Ela não é a Altec de restaurantes.** A listagem foi
@@ -457,13 +491,15 @@ paga em engenharia. **O risco de aprisionamento não é "não te devolvem o dado
 só sai em formato de impressão, um relatório por vez, e o número mais importante dele está
 errado".**
 
-Quatro ações que não dependem de trocar de fornecedor. Não confiar no CMV da tela, e
-auditar ficha a ficha preenchendo o rendimento em toda produção intermediária. Tratar o R3
-como fonte de dado e não como relatório, com parser versionado e casamento por ID e nunca
-por nome. Arquivar o histórico por conta própria e periodicamente, porque sem API o único
-backup é o que você baixou. E cuidar da semântica das colunas: `Total` já vem líquido de
-descontos e `Val. Bruto` é valor de tabela cheia, então use `Total` para CMV operacional e
-`Val. Bruto` para CMV de cardápio.
+Três ações que não dependem de trocar de fornecedor. Não confiar no CMV da tela, mantendo
+o rendimento por ingrediente fora do sistema e recalculando o CMV real por fora. Tratar o
+R3 como fonte de dado e não como relatório, com parser versionado e casamento por ID e
+nunca por nome. E arquivar o histórico por conta própria e periodicamente, porque sem API
+o único backup do seu dado é o que você baixou.
+
+Uma semântica de coluna que muda o resultado e é fácil errar: **`Total` já vem líquido de
+descontos** e **`Val. Bruto` é valor de tabela cheia**. Use `Total` para CMV operacional e
+`Val. Bruto` para CMV de cardápio. Confundir os dois distorce a análise inteira.
 
 ---
 
@@ -491,13 +527,21 @@ fornecedor, não para a portabilidade do cliente. **[indício]**
 **Camada 0, o PDV como eletrodoméstico fiscal.** Manter sistema de terceiro para emitir
 nota, passar cartão e receber pedido de marketplace, com um requisito inegociável que
 passa a ser o critério número um de escolha: **exportação completa dos dados,
-preferencialmente por API.** Se o fornecedor atual não entrega, esse é o motivo para
-trocar, e é o único que justifica troca.
+preferencialmente por API.**
+
+No caso da QT esse critério já foi testado e o Altec reprovou: **só relatório, sem API.**
+Isso não obriga a trocar agora, porque relatório exportado ainda é dado e o parser resolve.
+Mas fixa duas coisas. A troca de PDV, se acontecer, se decide por portabilidade e não por
+funcionalidade, e os únicos dois leads que valem cotar por esse critério são TOTVS Chef e
+GrandChef. E enquanto o Altec ficar, **o histórico precisa ser baixado e arquivado por
+nossa conta**, porque sem API não existe outro backup do seu próprio dado.
 
 **Camada 1, a espinha de dados, que é nossa.** Um repositório de eventos que ingere venda
 item a item, XML de NF-e de entrada e contagem de estoque. É aqui que mora o valor, aqui
-não existe homologação, e dá para começar em 2027 sem pedir licença a ninguém. No caso do
-Altec, começa pelo parser do R3 casado por ID, que já sabemos exatamente como fazer.
+não existe homologação, e dá para começar sem pedir licença a ninguém. **Começa pelo parser
+do R3 casado por ID**, que já sabemos exatamente como fazer, com o CMV real recalculado por
+fora corrigindo o rendimento. Sendo a QT Lucro Real, o XML de entrada serve duas vezes: ele
+alimenta o custo da ficha técnica e alimenta o crédito de IBS e CBS.
 
 **Camada 2, a inteligência.** Já desenhada no `blueprint-stack.md`.
 
@@ -534,20 +578,26 @@ a forma de manter a integração sem a dependência.
 
 ## 9. O que continua sem resposta
 
-Em ordem de quanto cada uma trava o resto.
+Duas perguntas foram respondidas e saíram da lista: **a QT é Lucro Real**, então a
+obrigatoriedade de IBS e CBS não é adiada para 2027, e **o Altec só exporta relatório**,
+então a espinha de dados entra pelo parser do R3.
 
-1. **A QT é Simples Nacional?** Decide se a obrigatoriedade de IBS e CBS na NFC-e chega em
-   04/01/2027 ou já pesa em 2026. Pergunta de cinco minutos, e muda o cronograma inteiro.
-2. **Qual a versão da NT 2025.002 que o ACBr do trunk2 realmente suporta hoje?** O espelho
-   do GitHub está em v1.20 e a NT está em v1.51. Precisa ser conferido no SVN oficial.
+O que resta, em ordem de quanto cada uma trava o resto.
+
+1. **O Altec já emite NFC-e com os grupos de IBS e CBS preenchidos?** Único item que é
+   exposição corrente e não decisão de projeto. Pedir por escrito, com a versão da NT
+   2025.002 que eles implementaram, e um XML de exemplo de venda recente para conferir os
+   grupos `gIBSCBS` e o `cClassTrib` por produto.
+2. **Qual versão da NT 2025.002 o ACBr do trunk2 suporta hoje?** O espelho do GitHub está
+   em v1.20 e a NT está em v1.51. Conferir no SVN oficial, não no GitHub.
 3. **O `ACBrOpenDelivery` serve, e como usar sem ACBrLib?** É o que viabiliza a rota
-   incremental.
-4. **Requisitos de webhook do iFood** e o que exatamente o sandbox permite exercitar. Sem
-   isso não dá para sequenciar 2027.
-5. **Rappi, 99Food e Keeta**, sobre os quais não temos nada. Só se e quando o volume
-   justificar.
-6. **Cotação de adquirência.** MDR por bandeira, prazo de liquidação, custo de antecipação,
+   incremental da seção 8.
+4. **Requisitos de webhook do iFood** e o que o sandbox permite exercitar antes da
+   homologação. Sem isso não dá para sequenciar 2027 direito.
+5. **Cotação de adquirência.** MDR por bandeira, prazo de liquidação, custo de antecipação,
    e se o pinpad é comprado ou alugado. São três cotações, não busca na web.
+6. **Rappi, 99Food e Keeta**, sobre os quais não temos nada. Só se e quando o volume
+   justificar.
 
 ---
 
